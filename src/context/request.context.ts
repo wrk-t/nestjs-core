@@ -22,41 +22,41 @@ export class RequestContext {
 
   // ── Getters ────────────────────────────────────────────────
 
-  getUserId(): string | undefined {
-    return this.cls?.get<string>("userId");
-  }
+  	getUserId(): string | undefined {
+  		return this.cls?.get<string>("userId");
+  	}
 
-  getTenantId(): string | undefined {
-    return this.cls?.get<string>("tenantId");
-  }
+  	getTenantId(): string | undefined {
+  		return this.cls?.get<string>("tenantId");
+  	}
 
-  getRoles(): Array<{ id: string; name?: string; displayName?: string }> {
-    return (
-      this.cls?.get<Array<{ id: string; name?: string; displayName?: string }>>(
-        "roles",
-      ) ?? []
-    );
-  }
+  	getRoles(): Array<{ id: string; name?: string; displayName?: string }> {
+  		return (
+  			this.cls?.get<Array<{ id: string; name?: string; displayName?: string }>>(
+  				"roles",
+  			) ?? []
+  		);
+  	}
 
-  getIsSuperAdmin(): boolean {
-    return this.cls?.get<boolean>("isSuperAdmin") ?? false;
-  }
+  	getIsSuperAdmin(): boolean {
+  		return this.cls?.get<boolean>("isSuperAdmin") ?? false;
+  	}
 
-  getLocale(): string {
-    return this.cls?.get<string>("locale") ?? "en";
-  }
+  	getLocale(): string {
+  		return this.cls?.get<string>("locale") ?? "en";
+  	}
 
   getScopesForResource(resource: string): TScope[] {
     return this.getScopeMap()[resource] ?? [];
   }
 
-  getScopeMap(): ScopeMap {
-    return this.cls?.get<ScopeMap>("scopeMap") ?? {};
-  }
+  	getScopeMap(): ScopeMap {
+  		return this.cls?.get<ScopeMap>("scopeMap") ?? {};
+  	}
 
-  getWorkspaceType(): "personal" | "organization" | undefined {
-    return this.cls?.get<"personal" | "organization">("workspaceType");
-  }
+  	getWorkspaceType(): "personal" | "organization" | undefined {
+  		return this.cls?.get<"personal" | "organization">("workspaceType");
+  	}
 
   isPersonalWorkspace(): boolean {
     return this.getWorkspaceType() === "personal";
@@ -64,35 +64,35 @@ export class RequestContext {
 
   // ── Setters ────────────────────────────────────────────────
 
-  setUserId(userId: string): void {
-    this.cls?.set("userId", userId);
-  }
+  	setUserId(userId: string): void {
+  		this.cls?.set("userId", userId);
+  	}
 
-  setTenantId(tenantId: string): void {
-    this.cls?.set("tenantId", tenantId);
-  }
+  	setTenantId(tenantId: string): void {
+  		this.cls?.set("tenantId", tenantId);
+  	}
 
-  setRoles(
-    roles: Array<{ id: string; name?: string; displayName?: string }>,
-  ): void {
-    this.cls?.set("roles", roles);
-  }
+  	setRoles(
+  		roles: Array<{ id: string; name?: string; displayName?: string }>,
+  	): void {
+  		this.cls?.set("roles", roles);
+  	}
 
-  setIsSuperAdmin(isSuperAdmin: boolean): void {
-    this.cls?.set("isSuperAdmin", isSuperAdmin);
-  }
+  	setIsSuperAdmin(isSuperAdmin: boolean): void {
+  		this.cls?.set("isSuperAdmin", isSuperAdmin);
+  	}
 
-  setLocale(locale: string): void {
-    this.cls?.set("locale", locale);
-  }
+  	setLocale(locale: string): void {
+  		this.cls?.set("locale", locale);
+  	}
 
-  setWorkspaceType(type: "personal" | "organization"): void {
-    this.cls?.set("workspaceType", type);
-  }
+  	setWorkspaceType(type: "personal" | "organization"): void {
+  		this.cls?.set("workspaceType", type);
+  	}
 
-  setScopeMap(scopeMap: ScopeMap): void {
-    this.cls?.set("scopeMap", scopeMap);
-  }
+  	setScopeMap(scopeMap: ScopeMap): void {
+  		this.cls?.set("scopeMap", scopeMap);
+  	}
 
   setFromRequest(data: RequestContextData): void {
     if (data.userId) this.setUserId(data.userId);
@@ -104,12 +104,12 @@ export class RequestContext {
     if (data.locale) this.setLocale(data.locale);
   }
 
-  clear(): void {
-    this.cls?.set("userId", undefined);
-    this.cls?.set("tenantId", undefined);
-    this.cls?.set("roles", undefined);
-    this.cls?.set("isSuperAdmin", undefined);
-    this.cls?.set("scopeMap", undefined);
-    this.cls?.set("locale", undefined);
-  }
+  	clear(): void {
+  		this.cls?.set("userId", undefined);
+  		this.cls?.set("tenantId", undefined);
+  		this.cls?.set("roles", undefined);
+  		this.cls?.set("isSuperAdmin", undefined);
+  		this.cls?.set("scopeMap", undefined);
+  		this.cls?.set("locale", undefined);
+  	}
 }
