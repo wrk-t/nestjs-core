@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, Optional } from "@nestjs/common";
 import { ClsService } from "nestjs-cls";
 
 export type TScope = "own" | "tenant" | "all";
@@ -18,32 +18,32 @@ export interface RequestContextData {
 export class RequestContext {
   private readonly logger = new Logger(RequestContext.name);
 
-  constructor(private readonly cls: ClsService) {}
+  	constructor(@Optional() private readonly cls?: ClsService) {}
 
   // ── Getters ────────────────────────────────────────────────
 
   getUserId(): string | undefined {
-    return this.cls.get<string>("userId");
+    return this.cls?.get<string>("userId");
   }
 
   getTenantId(): string | undefined {
-    return this.cls.get<string>("tenantId");
+    return this.cls?.get<string>("tenantId");
   }
 
   getRoles(): Array<{ id: string; name?: string; displayName?: string }> {
     return (
-      this.cls.get<Array<{ id: string; name?: string; displayName?: string }>>(
+      this.cls?.get<Array<{ id: string; name?: string; displayName?: string }>>(
         "roles",
       ) ?? []
     );
   }
 
   getIsSuperAdmin(): boolean {
-    return this.cls.get<boolean>("isSuperAdmin") ?? false;
+    return this.cls?.get<boolean>("isSuperAdmin") ?? false;
   }
 
   getLocale(): string {
-    return this.cls.get<string>("locale") ?? "en";
+    return this.cls?.get<string>("locale") ?? "en";
   }
 
   getScopesForResource(resource: string): TScope[] {
@@ -51,11 +51,11 @@ export class RequestContext {
   }
 
   getScopeMap(): ScopeMap {
-    return this.cls.get<ScopeMap>("scopeMap") ?? {};
+    return this.cls?.get<ScopeMap>("scopeMap") ?? {};
   }
 
   getWorkspaceType(): "personal" | "organization" | undefined {
-    return this.cls.get<"personal" | "organization">("workspaceType");
+    return this.cls?.get<"personal" | "organization">("workspaceType");
   }
 
   isPersonalWorkspace(): boolean {
@@ -65,33 +65,33 @@ export class RequestContext {
   // ── Setters ────────────────────────────────────────────────
 
   setUserId(userId: string): void {
-    this.cls.set("userId", userId);
+    this.cls?.set("userId", userId);
   }
 
   setTenantId(tenantId: string): void {
-    this.cls.set("tenantId", tenantId);
+    this.cls?.set("tenantId", tenantId);
   }
 
   setRoles(
     roles: Array<{ id: string; name?: string; displayName?: string }>,
   ): void {
-    this.cls.set("roles", roles);
+    this.cls?.set("roles", roles);
   }
 
   setIsSuperAdmin(isSuperAdmin: boolean): void {
-    this.cls.set("isSuperAdmin", isSuperAdmin);
+    this.cls?.set("isSuperAdmin", isSuperAdmin);
   }
 
   setLocale(locale: string): void {
-    this.cls.set("locale", locale);
+    this.cls?.set("locale", locale);
   }
 
   setWorkspaceType(type: "personal" | "organization"): void {
-    this.cls.set("workspaceType", type);
+    this.cls?.set("workspaceType", type);
   }
 
   setScopeMap(scopeMap: ScopeMap): void {
-    this.cls.set("scopeMap", scopeMap);
+    this.cls?.set("scopeMap", scopeMap);
   }
 
   setFromRequest(data: RequestContextData): void {
@@ -105,11 +105,11 @@ export class RequestContext {
   }
 
   clear(): void {
-    this.cls.set("userId", undefined);
-    this.cls.set("tenantId", undefined);
-    this.cls.set("roles", undefined);
-    this.cls.set("isSuperAdmin", undefined);
-    this.cls.set("scopeMap", undefined);
-    this.cls.set("locale", undefined);
+    this.cls?.set("userId", undefined);
+    this.cls?.set("tenantId", undefined);
+    this.cls?.set("roles", undefined);
+    this.cls?.set("isSuperAdmin", undefined);
+    this.cls?.set("scopeMap", undefined);
+    this.cls?.set("locale", undefined);
   }
 }

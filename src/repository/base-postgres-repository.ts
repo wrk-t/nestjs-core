@@ -33,8 +33,7 @@ export interface ScopeContext {
  * - A function that receives scope context and returns the config fragment
  */
 export type IncludeValue =
-  | Record<string, unknown>
-  | ((scope: ScopeContext) => Record<string, unknown>);
+  Record<string, unknown> | ((scope: ScopeContext) => Record<string, unknown>);
 
 /**
  * Extract include keys from a repository's includeMap.
@@ -309,6 +308,7 @@ export abstract class BasePostgresRepository<
     sortOrder?: "asc" | "desc";
     include?: string[] | readonly string[];
     includeDeleted?: boolean;
+    [key: string]: unknown;
   }): Promise<{
     data: T["$inferSelect"][];
     total: number;
