@@ -79,7 +79,7 @@ export abstract class AbstractBaseDrizzleRepository<
 
         if (
           action !== "read" &&
-          this.resource !== "audit_log" &&
+          this.resource !== "audit_logs" &&
           this.logService
         ) {
           await this.logService.logToAuditLogDb({
