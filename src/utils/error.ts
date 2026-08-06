@@ -1,8 +1,5 @@
 import { HttpException as NestHttpException, HttpStatus } from "@nestjs/common";
-import {
-  InternalServerErrorDto,
-  UnauthorizedDto,
-} from "@wrk-t/ts-exc";
+import { InternalServerErrorDto, UnauthorizedDto } from "@wrk-t/ts-exc";
 
 /**
  * All ts-exc exceptions extend `HttpException` from `@nestjs/common`.
@@ -17,9 +14,7 @@ export function isError(error: unknown): error is NestHttpException {
   return error instanceof NestHttpException;
 }
 
-export function isSuccess<T>(
-  result: T | NestHttpException,
-): result is T {
+export function isSuccess<T>(result: T | NestHttpException): result is T {
   return !isError(result);
 }
 
@@ -27,7 +22,9 @@ export function handleAuthError<T>(
   result: T | NestHttpException,
 ): T | NestHttpException {
   if (isError(result) && result.getStatus() === HttpStatus.NOT_FOUND) {
-    return new UnauthorizedDto("errors.email_or_password_is_wrong");
+    return new UnauthorizedDto(
+      "errors.email_or_password_is_wrong",
+    ) as unknown as NestHttpException;
   }
   return result;
 }
@@ -47,15 +44,13 @@ export async function catchToResult<T>(
     }
     return new InternalServerErrorDto("errors.internal_server_error").details({
       cause: String(error),
-    });
+    }) as unknown as NestHttpException;
   }
 }
 
 export type ServiceResult<T> = T | NestHttpException;
 
-export const unwrapOrThrow = <T>(
-  value: T,
-): Exclude<T, NestHttpException> => {
+export const unwrapOrThrow = <T>(value: T): Exclude<T, NestHttpException> => {
   if (isError(value)) {
     throw value;
   }
