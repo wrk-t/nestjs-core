@@ -82,11 +82,13 @@ export abstract class AbstractBaseDrizzleRepository<
           this.resource !== "audit_logs" &&
           this.logService
         ) {
-          await this.logService.logToAuditLogDb({
+          // Fire-and-forget: audit log failures must not roll back
+          // the main operation (e.g. missing audit DB, network blip).
+          this.logService.logToAuditLogDb({
             action,
             resourceName: this.resource,
             data: result,
-          });
+          }).catch(() => {});
         }
       }
 

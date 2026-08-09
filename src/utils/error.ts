@@ -9,19 +9,38 @@ import { InternalServerErrorDto, UnauthorizedDto } from "@wrk-t/ts-exc";
  * physical copies of `@wrk-t/ts-exc` (one per resolved peer chain), and
  * `instanceof` fails across those copies, silently turning every error
  * value into a success. The NestJS base class is a single shared instance.
+ *
+ * Fallback: when `instanceof` fails (duplicate `@nestjs/common` copies),
+ * duck-type via the `getStatus` method present on all HttpException
+ * subclasses.
+ *
+ * The return type is the broad `Error` — not `NestHttpException` — because
+ * ts-exc DTOs carry a `#` private field (in `Exception`) that makes them
+ * nominal types. TypeScript cannot structurally match a nominal type to an
+ * interface, and when package duplication causes the nominal chain to
+ * resolve to different physical types, `error is NestHttpException` fails
+ * to narrow. `Error` is the common ancestor both chains share, so it
+ * narrows correctly regardless of package resolution.
  */
-export function isError(error: unknown): error is NestHttpException {
-  return error instanceof NestHttpException;
+export function isError(error: unknown): error is Error {
+  if (error instanceof NestHttpException) return true;
+  // Duck-typing fallback for monorepos with duplicate @nestjs/common copies
+  return (
+    error != null &&
+    typeof error === "object" &&
+    "getStatus" in error &&
+    typeof (error as Record<string, unknown>).getStatus === "function"
+  );
 }
 
-export function isSuccess<T>(result: T | NestHttpException): result is T {
+export function isSuccess<T>(result: T): result is Exclude<T, Error> {
   return !isError(result);
 }
 
 export function handleAuthError<T>(
   result: T | NestHttpException,
 ): T | NestHttpException {
-  if (isError(result) && result.getStatus() === HttpStatus.NOT_FOUND) {
+  if (isError(result) && (result as NestHttpException).getStatus() === HttpStatus.NOT_FOUND) {
     return new UnauthorizedDto(
       "errors.email_or_password_is_wrong",
     ) as unknown as NestHttpException;
@@ -40,7 +59,7 @@ export async function catchToResult<T>(
       return errorFactory(error);
     }
     if (isError(error)) {
-      return error;
+      return error as unknown as NestHttpException;
     }
     return new InternalServerErrorDto("errors.internal_server_error").details({
       cause: String(error),
@@ -50,19 +69,19 @@ export async function catchToResult<T>(
 
 export type ServiceResult<T> = T | NestHttpException;
 
-export const unwrapOrThrow = <T>(value: T): Exclude<T, NestHttpException> => {
+export const unwrapOrThrow = <T>(value: T): Exclude<T, Error> => {
   if (isError(value)) {
     throw value;
   }
-  return value as Exclude<T, NestHttpException>;
+  return value as Exclude<T, Error>;
 };
 
 export const unwrapOr = <T, F>(
   value: T,
   fallbackValue: F,
-): Exclude<T | F, NestHttpException> => {
+): Exclude<T | F, Error> => {
   if (isError(value)) {
-    return fallbackValue as Exclude<T | F, NestHttpException>;
+    return fallbackValue as Exclude<T | F, Error>;
   }
-  return value as Exclude<T | F, NestHttpException>;
+  return value as Exclude<T | F, Error>;
 };
