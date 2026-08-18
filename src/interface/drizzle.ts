@@ -4,17 +4,17 @@ import type { TBasePgTable } from "./postgres";
 export interface IBaseDrizzleRepository<T extends TBasePgTable> {
   applyScope(condition?: SQL): SQL | undefined;
 
-  softDeleteOne(query: SQL): Promise<T["$inferSelect"] | null>;
+  softDeleteOne(query?: SQL): Promise<T["$inferSelect"] | null>;
   softDeleteOneById(id: string): Promise<T["$inferSelect"] | null>;
 
-  deleteOne(query: SQL): Promise<T["$inferSelect"] | null>;
+  deleteOne(query?: SQL): Promise<T["$inferSelect"] | null>;
   deleteOneById(id: string): Promise<T["$inferSelect"] | null>;
-  deleteBulk(query: SQL): Promise<T["$inferSelect"][]>;
+  deleteBulk(query?: SQL): Promise<T["$inferSelect"][]>;
   deleteBulkByIds(ids: string[]): Promise<T["$inferSelect"][]>;
 
-  selectOne(query: SQL): Promise<T["$inferSelect"] | null>;
+  selectOne(query?: SQL): Promise<T["$inferSelect"] | null>;
   selectOneById(id: string): Promise<T["$inferSelect"] | null>;
-  selectMany(query: SQL): Promise<T["$inferSelect"][]>;
+  selectMany(query?: SQL): Promise<T["$inferSelect"][]>;
   selectAll(): Promise<T["$inferSelect"][]>;
 
   findMany(props: {
@@ -24,10 +24,13 @@ export interface IBaseDrizzleRepository<T extends TBasePgTable> {
     search?: string;
     sortBy?: keyof T["$inferSelect"];
     sortOrder?: "asc" | "desc";
-    include?: string[];
+    include?: string[] | readonly string[];
+    includeDeleted?: boolean;
+    /** Extra filterable fields (see `filterableFields` on the repository). */
+    [filterField: string]: unknown;
   }): Promise<{
     data: T["$inferSelect"][];
-    total: number;
+    total: number | null;
     page: number;
     limit: number | null;
     totalPages: number | null;
@@ -38,7 +41,9 @@ export interface IBaseDrizzleRepository<T extends TBasePgTable> {
     search?: string;
     sortBy?: keyof T["$inferSelect"];
     sortOrder?: "asc" | "desc";
-    include?: string[];
+    include?: string[] | readonly string[];
+    /** Extra filterable fields (see `filterableFields` on the repository). */
+    [filterField: string]: unknown;
   }): Promise<T["$inferSelect"] | null>;
 
   createOne(data: T["$inferInsert"]): Promise<T["$inferSelect"][]>;

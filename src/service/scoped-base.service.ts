@@ -21,7 +21,7 @@ export interface ILogger {
 import { I18nContext } from "nestjs-i18n";
 import type { RequestContext } from "../context/request.context";
 import type { TBasePgTable } from "../interface/postgres";
-import type { BasePostgresRepository } from "../repository/base-postgres-repository";
+import type { IBaseDrizzleRepository } from "../interface/drizzle";
 
 /**
  * Optional translation service interface.
@@ -48,6 +48,10 @@ export interface ITranslationService {
  * the scope filter (`buildScopeFilter`) which returns `sql`false`` when
  * a user lacks permissions on a resource.
  *
+ * The repository generic is bound to the structural `IBaseDrizzleRepository`
+ * contract rather than a concrete base class so host apps can use their own
+ * repository hierarchy as long as it exposes the same CRUD surface.
+ *
  * @example
  * ```ts
  * @Injectable()
@@ -61,8 +65,7 @@ export interface ITranslationService {
  */
 export abstract class ScopedBaseService<
 	T extends TBasePgTable,
-	// biome-ignore lint/suspicious/noExplicitAny: generic repo type
-	Repo extends BasePostgresRepository<any, T>,
+	Repo extends IBaseDrizzleRepository<T> = IBaseDrizzleRepository<T>,
 > {
 	abstract logger: ILogger;
 	repo: Repo;
