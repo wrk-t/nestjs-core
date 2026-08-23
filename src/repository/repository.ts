@@ -20,7 +20,8 @@ import { BasePostgresRepository } from "./base-postgres-repository";
 export abstract class Repository<
 	D extends NodePgDatabase<Record<string, unknown>>,
 	T extends TBasePgTable = TBasePgTable,
-> extends BasePostgresRepository<D, T> {
+	TId = string,
+> extends BasePostgresRepository<D, T, TId> {
 	constructor(
 		table: T,
 		txHost: TransactionHost<TPgDBTransactionAdapter>,

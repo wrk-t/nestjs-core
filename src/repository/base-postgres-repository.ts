@@ -22,6 +22,8 @@ export type { ScopeMap } from "../context/request.context";
 export interface ScopeContext {
 	userId?: string;
 	tenantId?: string;
+	/** The personal workspace tenant id — effective tenant in personal mode. */
+	personalTenantId?: string;
 	isSuperAdmin?: boolean;
 	/** Resolved permission scope map from role_permissions (set by AuthGuard). */
 	scopeMap?: ScopeMap;
@@ -70,9 +72,10 @@ function deepMerge(
 export abstract class BasePostgresRepository<
 		D extends NodePgDatabase<Record<string, unknown>>,
 		T extends TBasePgTable,
+		TId = string,
 	>
 	extends AbstractBaseDrizzleRepository<T, D>
-	implements IBaseDrizzleRepository<T>
+	implements IBaseDrizzleRepository<T, TId>
 {
 	/**
 	 * Apply scope-based filtering to every read/write query.
@@ -212,8 +215,8 @@ export abstract class BasePostgresRepository<
 		}, "update");
 	}
 
-	async updateOneById(id: string, data: Partial<T["$inferInsert"]>) {
-		return await this.updateOne(eq(this.table.id, id), data);
+	async updateOneById(id: TId, data: Partial<T["$inferInsert"]>) {
+		return await this.updateOne(eq(this.table.id, id as never), data);
 	}
 
 	// ── SOFT DELETE ─────────────────────────────────────────────
@@ -223,8 +226,8 @@ export abstract class BasePostgresRepository<
 		return await this.updateOne(query, { deletedAt: new Date() });
 	}
 
-	async softDeleteOneById(id: string) {
-		return await this.softDeleteOne(eq(this.table.id, id));
+	async softDeleteOneById(id: TId) {
+		return await this.softDeleteOne(eq(this.table.id, id as never));
 	}
 
 	// ── DELETE ──────────────────────────────────────────────────
@@ -240,8 +243,8 @@ export abstract class BasePostgresRepository<
 		}, "delete");
 	}
 
-	async deleteOneById(id: string) {
-		return await this.deleteOne(eq(this.table.id, id));
+	async deleteOneById(id: TId) {
+		return await this.deleteOne(eq(this.table.id, id as never));
 	}
 
 	async deleteBulk(query?: SQL): Promise<T["$inferSelect"][]> {
@@ -253,8 +256,8 @@ export abstract class BasePostgresRepository<
 		}, "delete");
 	}
 
-	async deleteBulkByIds(ids: string[]) {
-		return await this.deleteBulk(inArray(this.table.id, ids));
+	async deleteBulkByIds(ids: TId[]) {
+		return await this.deleteBulk(inArray(this.table.id, ids as never));
 	}
 
 	// ── FIND ────────────────────────────────────────────────────
@@ -274,8 +277,8 @@ export abstract class BasePostgresRepository<
 		}, "read");
 	}
 
-	async selectOneById(id: string): Promise<T["$inferSelect"] | null> {
-		return await this.selectOne(eq(this.table.id, id));
+	async selectOneById(id: TId): Promise<T["$inferSelect"] | null> {
+		return await this.selectOne(eq(this.table.id, id as never));
 	}
 
 	async selectMany(query: SQL | undefined): Promise<T["$inferSelect"][]> {
