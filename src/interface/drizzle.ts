@@ -1,19 +1,22 @@
 import type { SQL } from "drizzle-orm";
 import type { TBasePgTable } from "./postgres";
 
-export interface IBaseDrizzleRepository<T extends TBasePgTable> {
+export interface IBaseDrizzleRepository<
+	T extends TBasePgTable,
+	TId = string,
+> {
   applyScope(condition?: SQL): SQL | undefined;
 
   softDeleteOne(query: SQL): Promise<T["$inferSelect"] | null>;
-  softDeleteOneById(id: string): Promise<T["$inferSelect"] | null>;
+  softDeleteOneById(id: TId): Promise<T["$inferSelect"] | null>;
 
   deleteOne(query: SQL): Promise<T["$inferSelect"] | null>;
-  deleteOneById(id: string): Promise<T["$inferSelect"] | null>;
+  deleteOneById(id: TId): Promise<T["$inferSelect"] | null>;
   deleteBulk(query: SQL): Promise<T["$inferSelect"][]>;
-  deleteBulkByIds(ids: string[]): Promise<T["$inferSelect"][]>;
+  deleteBulkByIds(ids: TId[]): Promise<T["$inferSelect"][]>;
 
   selectOne(query: SQL): Promise<T["$inferSelect"] | null>;
-  selectOneById(id: string): Promise<T["$inferSelect"] | null>;
+  selectOneById(id: TId): Promise<T["$inferSelect"] | null>;
   selectMany(query: SQL): Promise<T["$inferSelect"][]>;
   selectAll(): Promise<T["$inferSelect"][]>;
 
@@ -49,7 +52,7 @@ export interface IBaseDrizzleRepository<T extends TBasePgTable> {
     data: Partial<T["$inferInsert"]>,
   ): Promise<T["$inferSelect"] | null>;
   updateOneById(
-    id: string,
+    id: TId,
     data: Partial<T["$inferInsert"]>,
   ): Promise<T["$inferSelect"] | null>;
 }

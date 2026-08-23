@@ -77,11 +77,10 @@ export abstract class AbstractBaseDrizzleRepository<
           data: result,
         });
 
-        if (
-          action !== "read" &&
-          this.resource !== "audit_logs" &&
-          this.logService
-        ) {
+        if (this.resource !== "audit_logs" && this.logService) {
+          // Reads are also offered to the audit pipeline — LogService
+          // decides whether to persist them (currently: only when the
+          // endpoint carries an explicit @ActivityLabel).
           await this.logService.logToAuditLogDb({
             action,
             resourceName: this.resource,

@@ -62,7 +62,8 @@ export interface ITranslationService {
 export abstract class ScopedBaseService<
 	T extends TBasePgTable,
 	// biome-ignore lint/suspicious/noExplicitAny: generic repo type
-	Repo extends BasePostgresRepository<any, T>,
+	Repo extends BasePostgresRepository<any, T, TId>,
+	TId = string,
 > {
 	abstract logger: ILogger;
 	repo: Repo;
@@ -103,7 +104,7 @@ export abstract class ScopedBaseService<
 	/** Override to add custom validation before update. */
 	// biome-ignore lint/suspicious/noExplicitAny: flexible return type for guards
 	protected guardUpdate(
-		id: string,
+		id: TId,
 		existing: T["$inferSelect"],
 		data: Partial<T["$inferInsert"]>,
 	): any {
@@ -112,13 +113,13 @@ export abstract class ScopedBaseService<
 
 	/** Override to add custom validation before delete. */
 	// biome-ignore lint/suspicious/noExplicitAny: flexible return type for guards
-	protected guardDelete(id: string, existing: T["$inferSelect"]): any {
+	protected guardDelete(id: TId, existing: T["$inferSelect"]): any {
 		return undefined;
 	}
 
 	/** Override to add custom validation before recover (undo soft-delete). */
 	// biome-ignore lint/suspicious/noExplicitAny: flexible return type for guards
-	protected guardRecover(id: string, existing: T["$inferSelect"]): any {
+	protected guardRecover(id: TId, existing: T["$inferSelect"]): any {
 		return undefined;
 	}
 
@@ -281,7 +282,7 @@ export abstract class ScopedBaseService<
 		return r;
 	}
 
-	async softDeleteOneById(id: string) {
+	async softDeleteOneById(id: TId) {
 		const existing = await this.repo.selectOneById(id);
 		if (!existing) return this.notFoundErr({ id });
 		const r = await this.repo.softDeleteOneById(id);
@@ -295,7 +296,7 @@ export abstract class ScopedBaseService<
 		return result;
 	}
 
-	async deleteBulkByIds(ids: string[]) {
+	async deleteBulkByIds(ids: TId[]) {
 		const result = await this.repo.deleteBulkByIds(ids);
 		if (result.length === 0) return this.notFoundErr({ ids });
 		return result;
@@ -311,7 +312,7 @@ export abstract class ScopedBaseService<
 		return r;
 	}
 
-	async selectOneById(id: string) {
+	async selectOneById(id: TId) {
 		const r = await this.repo.selectOneById(id);
 		console.log({ r });
 		if (!r) return this.notFoundErr({ id });
@@ -426,7 +427,7 @@ export abstract class ScopedBaseService<
 	}
 
 	async updateOneById(
-		id: string,
+		id: TId,
 		data: Partial<
 			Omit<T["$inferInsert"], "createdAt" | "deletedAt" | "updatedAt" | "id">
 		>,
@@ -446,7 +447,7 @@ export abstract class ScopedBaseService<
 	// RECOVER (undo soft-delete)
 	// ──────────────────────────────────────────────────────────────
 
-	async recoverOneById(id: string) {
+	async recoverOneById(id: TId) {
 		try {
 			const existing = await this.repo.selectOneById(id);
 			if (!existing) return this.notFoundErr({ id });
