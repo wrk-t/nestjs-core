@@ -20,8 +20,8 @@ export interface ILogger {
 
 import { I18nContext } from "nestjs-i18n";
 import type { RequestContext } from "../context/request.context";
+import type { IBaseDrizzleRepository } from "../interface/drizzle";
 import type { TBasePgTable } from "../interface/postgres";
-import { BasePostgresRepository } from "../repository/base-postgres-repository";
 
 /**
  * Optional translation service interface.
@@ -65,8 +65,7 @@ export interface ITranslationService {
  */
 export abstract class ScopedBaseService<
 	T extends TBasePgTable,
-	// biome-ignore lint/suspicious/noExplicitAny: generic repo type
-	Repo extends BasePostgresRepository<any, T, TId>,
+	Repo extends IBaseDrizzleRepository<T, TId>,
 	TId = string,
 > {
 	abstract logger: ILogger;
@@ -318,7 +317,6 @@ export abstract class ScopedBaseService<
 
 	async selectOneById(id: TId) {
 		const r = await this.repo.selectOneById(id);
-		console.log({ r });
 		if (!r) return this.notFoundErr({ id });
 		return r;
 	}
