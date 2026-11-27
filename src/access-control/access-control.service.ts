@@ -83,6 +83,22 @@ export class AccessControlService {
   }
 
   /**
+   * Action-aware gate: the role must carry `resource:action` at the requested
+   * scope. `AuthGuard` stores composite keys in the scope map.
+   */
+  requirePermission(
+    resource: string,
+    action: string,
+    minScope: TScope = "tenant",
+  ): { getStatus: () => number; message: string } | undefined {
+    const scopes = this.ctx?.getScopesForResource(`${resource}:${action}`) ?? [];
+    const LEVEL: Record<TScope, number> = { own: 0, tenant: 1, all: 2 };
+    if (!scopes.some((s) => (LEVEL[s as TScope] ?? 0) >= LEVEL[minScope])) {
+      return { getStatus: () => 403, message: "Insufficient permissions" };
+    }
+  }
+
+  /**
    * Guard access to an existing record.
    * Returns undefined if allowed, or an error if denied.
    */
