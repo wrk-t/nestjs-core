@@ -220,10 +220,11 @@ export abstract class ScopedBaseService<
 			const constraint = this.pgConstraint(error) ?? "";
 			const i18n = I18nContext.current();
 			const key = `constraints.${constraint}` as const;
-			const message =
-				(i18n?.t(key) as unknown as string) ??
-				(i18n?.t("errors.duplicate_entry") as unknown as string) ??
-				"Duplicate value violates a unique constraint";
+			// Without an i18n context (the e2e app, background jobs) return the
+			// translation key itself; the global exception filter translates it.
+			const message = i18n
+				? (i18n.t(key) as unknown as string)
+				: key;
 			return new ConflictDto(message);
 		}
 		return this.internalErr("create", { cause: error, reason: "db_error" });
@@ -234,10 +235,9 @@ export abstract class ScopedBaseService<
 			const constraint = this.pgConstraint(error) ?? "";
 			const i18n = I18nContext.current();
 			const key = `constraints.${constraint}` as const;
-			const message =
-				(i18n?.t(key) as unknown as string) ??
-				(i18n?.t("errors.bad_request") as unknown as string) ??
-				"Validation failed";
+			const message = i18n
+				? (i18n.t(key) as unknown as string)
+				: key;
 			return new BadRequestDto(message);
 		}
 		return this.internalErr("validate", { cause: error, reason: "db_error" });
